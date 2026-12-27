@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#263d32">
+  <meta name="description" content="Teman perjalanan dan manajemen perlengkapan pendakianmu.">
+  <title>mendakiiw ku</title>
+
+  <style>
+    :root {
+      --green: #263d32;
+      --green-light: #526b58;
+      --cream: #f4f0e5;
+      --white: #fffefa;
+      --text: #29352d;
+      --muted: #788078;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+    }
+
+    header {
+      background: var(--green);
+      color: white;
+      padding: 25px 20px 30px;
+      border-radius: 0 0 25px 25px;
+    }
+
+    header small {
+      color: #d5dfd1;
+      letter-spacing: 2px;
+    }
+
+    header h1 {
+      margin: 12px 0 5px;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 0;
+      color: #d5dfd1;
+      font-size: 14px;
+    }
+
+    main {
+      padding: 20px;
+      max-width: 700px;
+      margin: auto;
+    }
+
+    .welcome {
+      margin-bottom: 22px;
+    }
+
+    .welcome h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .welcome p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status {
+      background: #e4eadf;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      margin-bottom: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .feature {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 18px 14px;
+      min-height: 125px;
+      border: 1px solid #e7e3d8;
+    }
+
+    .feature .symbol {
+      font-size: 27px;
+    }
+
+    .feature h3 {
+      font-size: 14px;
+      margin: 12px 0 5px;
+    }
+
+    .feature p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .bottom {
+      text-align: center;
+      padding: 25px 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <small>YOUR HIKING COMPANION</small>
+    <h1>mendakiiw ku</h1>
+    <p>Persiapkan perjalanan, nikmati setiap pendakian.</p>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>Selamat datang, Pendaki!</h2>
+      <p>Atur perlengkapan dan rencanakan petualanganmu.</p>
+    </section>
+
+    <div class="status">
+      🌿 Fondasi aplikasi berhasil dimuat.
+    </div>
+
+    <h2 class="section-title">Menu Utama</h2>
+
+    <section class="grid">
+      <div class="feature">
+        <div class="symbol">🏔️</div>
+        <h3>Database Gunung</h3>
+        <p>Informasi gunung dan jalur pendakian.</p>
+      </div>
+
+      <div class="feature">
+        <div class="symbol">🎒</div>
+        <h3>Inventaris</h3>
+        <p>Kelola perlengkapan pendakianmu.</p>
+      </div>
+
+      <div class="feature">
+        <div class="symbol">☑️</div>
+        <h3>Checklist</h3>
+        <p>Periksa barang sebelum berangkat.</p>
+      </div>
+
+      <div class="feature">
+        <div class="symbol">📋</div>
+        <h3>Packing List</h3>
+        <p>Susun daftar barang bawaan.</p>
+      </div>
+
+      <div class="feature">
+        <div class="symbol">📊</div>
+        <h3>Dashboard</h3>
+        <p>Pantau berat dan perlengkapan.</p>
+      </div>
+
+      <div class="feature">
+        <div class="symbol">🧭</div>
+        <h3>Planner</h3>
+        <p>Rencanakan ekspedisi berikutnya.</p>
+      </div>
+    </section>
+
+    <div class="bottom">
+      mendakiiw ku · Teman setiap perjalananmu
+    </div>
+  </main>
+</body>
+</html>
