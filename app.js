@@ -146,6 +146,7 @@ async function saveGear() {
   };
 }
 async function loadGearList() {
+async function loadGearList() {
   const db = await openDatabase();
 
   const transaction = db.transaction("gear", "readonly");
@@ -167,9 +168,15 @@ async function loadGearList() {
       title.textContent = item.name;
 
       const detail = document.createElement("p");
-      detail.textContent =
-        `${item.category} · ${item.brand || "Tanpa merek"} · ` +
-        `${item.weight} gram · Stok ${item.stock}`;
+      detail.textContent = [
+        `Kategori: ${item.category}`,
+        `Brand: ${item.brand || "-"}`,
+        `Warna: ${item.color || "-"}`,
+        `Berat: ${item.weight} gram`,
+        `Stok: ${item.stock} ${item.unit || "Pcs"}`,
+        `Kondisi: ${item.condition || "-"}`,
+        `Catatan: ${item.notes || "-"}`
+      ].join(" | ");
 
       card.append(title, detail);
       container.appendChild(card);
