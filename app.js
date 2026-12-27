@@ -145,7 +145,7 @@ async function saveGear() {
     alert("Gagal menyimpan perlengkapan.");
   };
 }
-async function loadGearList() {
+
 async function loadGearList() {
   const db = await openDatabase();
 
