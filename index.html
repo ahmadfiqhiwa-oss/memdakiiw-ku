@@ -182,9 +182,39 @@
         <p>Rencanakan ekspedisi berikutnya.</p>
       </div>
     </section>
+<section class="inventory-section">
+  <h2 class="section-title">🎒 Inventaris Perlengkapan</h2>
 
+  <div class="feature">
+    <h3>Tambah Perlengkapan</h3>
+
+    <label>Nama barang</label>
+    <input type="text" id="gearName" placeholder="Contoh: Carrier 60L">
+
+    <label>Kategori</label>
+    <select id="gearCategory">
+      <option value="">Pilih kategori</option>
+    </select>
+
+    <label>Brand / Spesifikasi</label>
+    <input type="text" id="gearBrand" placeholder="Merek atau spesifikasi">
+
+    <label>Berat (gram)</label>
+    <input type="number" id="gearWeight" placeholder="Contoh: 1500">
+
+    <label>Jumlah stok</label>
+    <input type="number" id="gearStock" min="1" value="1">
+
+    <button type="button" id="saveGear">Simpan Perlengkapan</button>
+  </div>
+
+  <h3>Daftar Inventaris</h3>
+  <div id="gearList">
+    Belum ada perlengkapan.
+  </div>
+</section>
     <div class="bottom">
-      mendakiiw ku · Teman setiap perjalananmu
+      mendakiiw ku by : @pikiiw· Teman setiap perjalananmu
     </div>
   </main>
   <script>
