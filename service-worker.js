@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "mendakiiw-ku-v1";
+const CACHE_NAME = "mendakiiw-ku-v2";
 
 const APP_FILES = [
   "./",
