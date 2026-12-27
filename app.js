@@ -301,3 +301,34 @@ document.getElementById("backupData")
 
 document.getElementById("restoreData")
   .addEventListener("click", restoreData);
+
+// SAPAAN PENGGUNA
+const userNameInput = document.getElementById("userName");
+const saveUserNameButton = document.getElementById("saveUserName");
+const welcomeGreeting = document.getElementById("welcomeGreeting");
+
+function loadUserName() {
+  const savedName = localStorage.getItem("mendakiiwUserName");
+
+  if (savedName) {
+    userNameInput.value = savedName;
+    welcomeGreeting.textContent = `Hai, ${savedName}! 👋`;
+  }
+}
+
+saveUserNameButton.addEventListener("click", () => {
+  const name = userNameInput.value.trim();
+
+  if (!name) {
+    alert("Silakan masukkan nama terlebih dahulu.");
+    return;
+  }
+
+  localStorage.setItem("mendakiiwUserName", name);
+  welcomeGreeting.textContent = `Hai, ${name}! 👋`;
+
+  alert("Nama berhasil disimpan!");
+});
+
+loadUserName();
+
