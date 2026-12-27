@@ -68,3 +68,96 @@ async function getCategories() {
 }
 
 console.log("Database mendakiiw ku siap digunakan.");
+async function loadGearCategories() {
+  const select = document.getElementById("gearCategory");
+  const categories = await getCategories();
+
+  categories.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = category.name;
+    option.textContent = category.name;
+    select.appendChild(option);
+  });
+}
+
+async function saveGear() {
+  const name = document.getElementById("gearName").value.trim();
+  const category = document.getElementById("gearCategory").value;
+  const brand = document.getElementById("gearBrand").value.trim();
+  const weight = Number(document.getElementById("gearWeight").value);
+  const stock = Number(document.getElementById("gearStock").value);
+
+  if (!name || !category || weight < 0 || !Number.isFinite(weight) ||
+      !Number.isInteger(stock) || stock < 1) {
+    alert("Lengkapi data dengan benar.");
+    return;
+  }
+
+  const db = await openDatabase();
+
+  const transaction = db.transaction("gear", "readwrite");
+
+  transaction.objectStore("gear").add({
+    name,
+    category,
+    brand,
+    weight,
+    stock,
+    createdAt: new Date().toISOString()
+  });
+
+  transaction.oncomplete = () => {
+    db.close();
+    document.getElementById("gearName").value = "";
+    document.getElementById("gearBrand").value = "";
+    document.getElementById("gearWeight").value = "";
+    document.getElementById("gearStock").value = "1";
+
+    loadGearList();
+    alert("Perlengkapan berhasil disimpan!");
+  };
+
+  transaction.onerror = () => {
+    db.close();
+    alert("Gagal menyimpan perlengkapan.");
+  };
+}
+
+async function loadGearList() {
+  const db = await openDatabase();
+
+  const transaction = db.transaction("gear", "readonly");
+  const request = transaction.objectStore("gear").getAll();
+
+  request.onsuccess = () => {
+    const container = document.getElementById("gearList");
+    container.replaceChildren();
+
+    if (request.result.length === 0) {
+      container.textContent = "Belum ada perlengkapan.";
+    }
+
+    request.result.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "feature";
+
+      const title = document.createElement("h3");
+      title.textContent = item.name;
+
+      const detail = document.createElement("p");
+      detail.textContent =
+        `${item.category} · ${item.brand || "Tanpa merek"} · ` +
+        `${item.weight} gram · Stok ${item.stock}`;
+
+      card.append(title, detail);
+      container.appendChild(card);
+    });
+
+    db.close();
+  };
+}
+
+document.getElementById("saveGear").addEventListener("click", saveGear);
+
+loadGearCategories();
+loadGearList();
