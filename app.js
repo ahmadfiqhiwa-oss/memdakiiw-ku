@@ -87,14 +87,25 @@ async function saveGear() {
   const weight = Number(document.getElementById("gearWeight").value);
   const stock = Number(document.getElementById("gearStock").value);
 
-  if (!name || !category || weight < 0 || !Number.isFinite(weight) ||
-      !Number.isInteger(stock) || stock < 1) {
+  const color = document.getElementById("gearColor").value.trim();
+  const unit = document.getElementById("gearUnit").value;
+  const condition = document.getElementById("gearCondition").value;
+  const notes = document.getElementById("gearNotes").value.trim();
+
+  if (
+    !name ||
+    !category ||
+    document.getElementById("gearWeight").value === "" ||
+    !Number.isFinite(weight) ||
+    weight < 0 ||
+    !Number.isInteger(stock) ||
+    stock < 1
+  ) {
     alert("Lengkapi data dengan benar.");
     return;
   }
 
   const db = await openDatabase();
-
   const transaction = db.transaction("gear", "readwrite");
 
   transaction.objectStore("gear").add({
@@ -103,14 +114,26 @@ async function saveGear() {
     brand,
     weight,
     stock,
+    color,
+    unit,
+    condition,
+    notes,
     createdAt: new Date().toISOString()
   });
 
   transaction.oncomplete = () => {
     db.close();
-    document.getElementById("gearName").value = "";
-    document.getElementById("gearBrand").value = "";
-    document.getElementById("gearWeight").value = "";
+
+    [
+      "gearName",
+      "gearBrand",
+      "gearWeight",
+      "gearColor",
+      "gearNotes"
+    ].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+
     document.getElementById("gearStock").value = "1";
 
     loadGearList();
@@ -122,7 +145,6 @@ async function saveGear() {
     alert("Gagal menyimpan perlengkapan.");
   };
 }
-
 async function loadGearList() {
   const db = await openDatabase();
 
