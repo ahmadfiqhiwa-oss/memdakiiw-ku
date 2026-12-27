@@ -190,3 +190,114 @@ document.getElementById("saveGear").addEventListener("click", saveGear);
 
 loadGearCategories();
 loadGearList();
+// BACKUP DATA
+async function backupData() {
+  const db = await openDatabase();
+
+  const transaction = db.transaction(
+    ["categories", "gear"],
+    "readonly"
+  );
+
+  const categoriesRequest =
+    transaction.objectStore("categories").getAll();
+
+  const gearRequest =
+    transaction.objectStore("gear").getAll();
+
+  transaction.oncomplete = () => {
+    const backup = {
+      app: "mendakiiw ku",
+      version: 1,
+      date: new Date().toISOString(),
+      categories: categoriesRequest.result,
+      gear: gearRequest.result
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "backup-mendakiiw-ku.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
+    db.close();
+
+    alert("Backup berhasil dibuat!");
+  };
+}
+
+// RESTORE DATA
+async function restoreData() {
+  const fileInput = document.getElementById("restoreFile");
+  const file = fileInput.files[0];
+
+  if (!file) {
+    alert("Pilih file backup terlebih dahulu.");
+    return;
+  }
+
+  try {
+    const backup = JSON.parse(await file.text());
+
+    if (
+      backup.app !== "mendakiiw ku" ||
+      backup.version !== 1 ||
+      !Array.isArray(backup.categories) ||
+      !Array.isArray(backup.gear)
+    ) {
+      throw new Error("Format backup tidak valid.");
+    }
+
+    if (!confirm(
+      "Restore akan mengganti seluruh data inventaris dan kategori saat ini. Lanjutkan?"
+    )) return;
+
+    const db = await openDatabase();
+
+    const transaction = db.transaction(
+      ["categories", "gear"],
+      "readwrite"
+    );
+
+    const categories = transaction.objectStore("categories");
+    const gear = transaction.objectStore("gear");
+
+    categories.clear();
+    gear.clear();
+
+    backup.categories.forEach(item => categories.put(item));
+    backup.gear.forEach(item => gear.put(item));
+
+    transaction.oncomplete = async () => {
+      db.close();
+      fileInput.value = "";
+
+      await loadGearCategories();
+      await loadGearList();
+
+      alert("Restore berhasil!");
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      alert("Restore gagal.");
+    };
+
+  } catch (error) {
+    alert("File backup tidak valid atau tidak dapat dibaca.");
+  }
+}
+
+// AKTIFKAN TOMBOL
+document.getElementById("backupData")
+  .addEventListener("click", backupData);
+
+document.getElementById("restoreData")
+  .addEventListener("click", restoreData);
