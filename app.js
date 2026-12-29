@@ -403,8 +403,20 @@ async function loadChecklist() {
 
   list.innerHTML = Object.entries(groups).map(([category, items], index) => {
     const selectedCount = items.filter(item =>
-      saved[String(item.id)]?.selected
-    ).length;
+  saved[String(item.id)]?.selected
+).length;
+
+const categoryWeight = items.reduce((sum, item) => {
+  const data = saved[String(item.id)];
+  const qty = Number(data?.qty) || 0;
+  const stock = Number(item.stock) || 0;
+
+  if (data?.selected && qty > 0 && qty <= stock) {
+    return sum + (Number(item.weight) || 0) * qty;
+  }
+
+  return sum;
+}, 0);
 
     const safeCategory = String(category).replace(/[&<>"']/g, c =>
       ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
@@ -455,6 +467,10 @@ async function loadChecklist() {
       <details ${index === 0 ? "open" : ""} style="margin-bottom:14px;">
         <summary style="font-weight:bold; padding:12px; cursor:pointer;">
           ${safeCategory} (${selectedCount}/${items.length} dipilih)
+<br>
+<small style="font-weight:normal; color:#666;">
+  Berat: ${categoryWeight.toLocaleString("id-ID")} gram
+</small>
         </summary>
         <div style="padding:8px;">
           ${itemHTML}
