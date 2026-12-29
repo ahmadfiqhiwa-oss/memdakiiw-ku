@@ -365,6 +365,7 @@ function saveChecklistData(data) {
   );
 }
 
+
 async function loadChecklist() {
   const db = await openDatabase();
 
@@ -383,52 +384,88 @@ async function loadChecklist() {
 
   if (gear.length === 0) {
     list.textContent = "Belum ada perlengkapan di inventaris.";
+    document.getElementById("totalCarriedWeight").textContent =
+      "Total: 0 gram";
     return;
   }
 
-  list.innerHTML = gear.map(item => {
-    const id = String(item.id);
-    const data = saved[id] || {};
-    const name = String(item.name || "").replace(/[&<>"']/g, c =>
+  const groups = {};
+
+  gear.forEach(item => {
+    const category = item.category || "Tanpa Kategori";
+
+    if (!groups[category]) {
+      groups[category] = [];
+    }
+
+    groups[category].push(item);
+  });
+
+  list.innerHTML = Object.entries(groups).map(([category, items], index) => {
+    const selectedCount = items.filter(item =>
+      saved[String(item.id)]?.selected
+    ).length;
+
+    const safeCategory = String(category).replace(/[&<>"']/g, c =>
       ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
     );
 
-    return `
-      <div class="feature" style="margin-bottom:12px;">
-        <label>
-          <input type="checkbox"
-            class="checkGear"
+    const itemHTML = items.map(item => {
+      const id = String(item.id);
+      const data = saved[id] || {};
+      const name = String(item.name || "").replace(/[&<>"']/g, c =>
+        ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+      );
+
+      return `
+        <div class="feature" style="margin:10px 0;">
+          <label>
+            <input type="checkbox"
+              class="checkGear"
+              data-id="${id}"
+              ${data.selected ? "checked" : ""}>
+            <strong>${name}</strong>
+          </label>
+
+          <label>Jumlah dibawa</label>
+          <input type="number"
+            class="checkQty"
             data-id="${id}"
-            ${data.selected ? "checked" : ""}>
-          <strong>${name}</strong>
-        </label>
+            min="1"
+            max="${Number(item.stock) || 1}"
+            value="${data.qty || ""}"
+            placeholder="Masukkan jumlah"
+            ${data.selected ? "" : "disabled"}>
 
-        <label>Jumlah dibawa</label>
-        <input type="number"
-          class="checkQty"
-          data-id="${id}"
-          min="1"
-          max="${Number(item.stock) || 1}"
-          value="${data.qty || ""}"
-          placeholder="Masukkan jumlah"
-          ${data.selected ? "" : "disabled"}>
+          <label>Lokasi barang</label>
+          <select class="checkLocation"
+            data-id="${id}"
+            ${data.selected ? "" : "disabled"}>
+            <option value="Ransel" ${data.location === "Ransel" ? "selected" : ""}>Beban Ransel</option>
+            <option value="Dipakai" ${data.location === "Dipakai" ? "selected" : ""}>Dipakai di Badan</option>
+            <option value="Dititip" ${data.location === "Dititip" ? "selected" : ""}>Dititip</option>
+          </select>
 
-        <label>Lokasi barang</label>
-        <select class="checkLocation"
-          data-id="${id}"
-          ${data.selected ? "" : "disabled"}>
-          <option value="Ransel" ${data.location === "Ransel" ? "selected" : ""}>Beban Ransel</option>
-          <option value="Dipakai" ${data.location === "Dipakai" ? "selected" : ""}>Dipakai di Badan</option>
-          <option value="Dititip" ${data.location === "Dititip" ? "selected" : ""}>Dititip</option>
-        </select>
+          <p class="checkWarning" data-id="${id}" style="color:red;"></p>
+        </div>
+      `;
+    }).join("");
 
-        <p class="checkWarning" data-id="${id}" style="color:red;"></p>
-      </div>
+    return `
+      <details ${index === 0 ? "open" : ""} style="margin-bottom:14px;">
+        <summary style="font-weight:bold; padding:12px; cursor:pointer;">
+          ${safeCategory} (${selectedCount}/${items.length} dipilih)
+        </summary>
+        <div style="padding:8px;">
+          ${itemHTML}
+        </div>
+      </details>
     `;
   }).join("");
 
   updateChecklistWeight(gear);
 }
+
 
 function updateChecklistWeight(gear) {
   const saved = getChecklistData();
