@@ -303,18 +303,31 @@ document.getElementById("restoreData")
   .addEventListener("click", restoreData);
 
 // SAPAAN PENGGUNA
+
+// SAPAAN PENGGUNA
 const userNameInput = document.getElementById("userName");
 const saveUserNameButton = document.getElementById("saveUserName");
 const welcomeGreeting = document.getElementById("welcomeGreeting");
+const nameEditor = document.getElementById("nameEditor");
+const editUserNameButton = document.getElementById("editUserName");
 
 function loadUserName() {
   const savedName = localStorage.getItem("mendakiiwUserName");
 
   if (savedName) {
-    userNameInput.value = savedName;
     welcomeGreeting.textContent = `Hai, ${savedName}! 👋`;
+    nameEditor.style.display = "none";
+    editUserNameButton.style.display = "inline-block";
+  } else {
+    nameEditor.style.display = "block";
+    editUserNameButton.style.display = "none";
   }
 }
+
+editUserNameButton.addEventListener("click", () => {
+  nameEditor.style.display = "block";
+  userNameInput.focus();
+});
 
 saveUserNameButton.addEventListener("click", () => {
   const name = userNameInput.value.trim();
@@ -327,10 +340,14 @@ saveUserNameButton.addEventListener("click", () => {
   localStorage.setItem("mendakiiwUserName", name);
   welcomeGreeting.textContent = `Hai, ${name}! 👋`;
 
+  nameEditor.style.display = "none";
+  editUserNameButton.style.display = "inline-block";
+
   alert("Nama berhasil disimpan!");
 });
 
 loadUserName();
+
 
 // CHECKLIST PERLENGKAPAN
 const checklistStorageKey = "mendakiiwChecklist";
