@@ -470,15 +470,26 @@ async function loadChecklist() {
 function updateChecklistWeight(gear) {
   const saved = getChecklistData();
   let total = 0;
+  const categoryTotals = {};
 
   gear.forEach(item => {
+    const category = item.category || "Tanpa Kategori";
+
+    if (!categoryTotals[category]) {
+      categoryTotals[category] = 0;
+    }
+
     const data = saved[String(item.id)];
 
     if (data && data.selected) {
       const qty = Number(data.qty) || 0;
+      const stock = Number(item.stock) || 0;
+      const weight = Number(item.weight) || 0;
 
-      if (qty > 0 && qty <= Number(item.stock)) {
-        total += (Number(item.weight) || 0) * qty;
+      if (qty > 0 && qty <= stock) {
+        const itemWeight = weight * qty;
+        total += itemWeight;
+        categoryTotals[category] += itemWeight;
       }
 
       const warning = document.querySelector(
@@ -487,17 +498,32 @@ function updateChecklistWeight(gear) {
 
       if (warning) {
         warning.textContent =
-          Number(item.stock) > 1 && !data.qty
+          stock > 1 && !data.qty
             ? "⚠️ Jumlah barang yang dibawa belum diisi."
-            : qty > Number(item.stock)
+            : qty > stock
               ? "⚠️ Jumlah bawaan melebihi stok."
               : "";
       }
     }
   });
 
+  const summary = document.getElementById("categoryWeightSummary");
+
+  summary.innerHTML = Object.entries(categoryTotals)
+    .map(([category, weight]) => `
+      <p>
+        <strong>${category}:</strong>
+        ${weight.toLocaleString("id-ID")} gram
+      </p>
+    `)
+    .join("");
+
+  if (!Object.keys(categoryTotals).length) {
+    summary.textContent = "Belum ada perlengkapan yang dipilih.";
+  }
+
   document.getElementById("totalCarriedWeight").textContent =
-    `Total: ${total.toLocaleString("id-ID")} gram`;
+    `Total seluruh bawaan: ${total.toLocaleString("id-ID")} gram`;
 }
 
 document.getElementById("checklistList")
