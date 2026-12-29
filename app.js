@@ -572,8 +572,20 @@ document.getElementById("checklistList")
       saved[id].qty = event.target.value;
     }
 
-    saveChecklistData(saved);
-    await refreshChecklist();
+    const openCategoryIndex = [
+  ...document.querySelectorAll("#checklistList details")
+].findIndex(detail => detail.open);
+
+saveChecklistData(saved);
+await refreshChecklist();
+
+const categories = document.querySelectorAll(
+  "#checklistList details"
+);
+
+if (openCategoryIndex >= 0 && categories[openCategoryIndex]) {
+  categories[openCategoryIndex].open = true;
+}
   });
 
 document.getElementById("checklistList")
