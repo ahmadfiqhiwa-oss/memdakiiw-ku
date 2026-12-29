@@ -464,7 +464,7 @@ const categoryWeight = items.reduce((sum, item) => {
     }).join("");
 
     return `
-      <details ${index === 0 ? "open" : ""} style="margin-bottom:14px;">
+  <details data-category="${safeCategory}" ${index === 0 ? "open" : ""} style="margin-bottom:14px;">
         <summary style="font-weight:bold; padding:12px; cursor:pointer;">
           ${safeCategory} (${selectedCount}/${items.length} dipilih)
 <br>
@@ -572,9 +572,9 @@ document.getElementById("checklistList")
       saved[id].qty = event.target.value;
     }
 
-    const openCategoryIndex = [
-  ...document.querySelectorAll("#checklistList details")
-].findIndex(detail => detail.open);
+    const openCategory = document.querySelector(
+  "#checklistList details[open]"
+)?.dataset.category;
 
 saveChecklistData(saved);
 await refreshChecklist();
@@ -583,8 +583,10 @@ const categories = document.querySelectorAll(
   "#checklistList details"
 );
 
-if (openCategoryIndex >= 0 && categories[openCategoryIndex]) {
-  categories[openCategoryIndex].open = true;
+if (openCategory) {
+  categories.forEach(category => {
+    category.open = category.dataset.category === openCategory;
+  });
 }
   });
 
