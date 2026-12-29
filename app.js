@@ -332,3 +332,181 @@ saveUserNameButton.addEventListener("click", () => {
 
 loadUserName();
 
+// CHECKLIST PERLENGKAPAN
+const checklistStorageKey = "mendakiiwChecklist";
+
+function getChecklistData() {
+  return JSON.parse(
+    localStorage.getItem(checklistStorageKey) || "{}"
+  );
+}
+
+function saveChecklistData(data) {
+  localStorage.setItem(
+    checklistStorageKey,
+    JSON.stringify(data)
+  );
+}
+
+async function loadChecklist() {
+  const db = await openDatabase();
+
+  const gear = await new Promise((resolve, reject) => {
+    const transaction = db.transaction("gear", "readonly");
+    const request = transaction.objectStore("gear").getAll();
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  db.close();
+
+  const list = document.getElementById("checklistList");
+  const saved = getChecklistData();
+
+  if (gear.length === 0) {
+    list.textContent = "Belum ada perlengkapan di inventaris.";
+    return;
+  }
+
+  list.innerHTML = gear.map(item => {
+    const id = String(item.id);
+    const data = saved[id] || {};
+    const name = String(item.name || "").replace(/[&<>"']/g, c =>
+      ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+    );
+
+    return `
+      <div class="feature" style="margin-bottom:12px;">
+        <label>
+          <input type="checkbox"
+            class="checkGear"
+            data-id="${id}"
+            ${data.selected ? "checked" : ""}>
+          <strong>${name}</strong>
+        </label>
+
+        <label>Jumlah dibawa</label>
+        <input type="number"
+          class="checkQty"
+          data-id="${id}"
+          min="1"
+          max="${Number(item.stock) || 1}"
+          value="${data.qty || ""}"
+          placeholder="Masukkan jumlah"
+          ${data.selected ? "" : "disabled"}>
+
+        <label>Lokasi barang</label>
+        <select class="checkLocation"
+          data-id="${id}"
+          ${data.selected ? "" : "disabled"}>
+          <option value="Ransel" ${data.location === "Ransel" ? "selected" : ""}>Beban Ransel</option>
+          <option value="Dipakai" ${data.location === "Dipakai" ? "selected" : ""}>Dipakai di Badan</option>
+          <option value="Dititip" ${data.location === "Dititip" ? "selected" : ""}>Dititip</option>
+        </select>
+
+        <p class="checkWarning" data-id="${id}" style="color:red;"></p>
+      </div>
+    `;
+  }).join("");
+
+  updateChecklistWeight(gear);
+}
+
+function updateChecklistWeight(gear) {
+  const saved = getChecklistData();
+  let total = 0;
+
+  gear.forEach(item => {
+    const data = saved[String(item.id)];
+
+    if (data && data.selected) {
+      const qty = Number(data.qty) || 0;
+
+      if (qty > 0 && qty <= Number(item.stock)) {
+        total += (Number(item.weight) || 0) * qty;
+      }
+
+      const warning = document.querySelector(
+        `.checkWarning[data-id="${item.id}"]`
+      );
+
+      if (warning) {
+        warning.textContent =
+          Number(item.stock) > 1 && !data.qty
+            ? "⚠️ Jumlah barang yang dibawa belum diisi."
+            : qty > Number(item.stock)
+              ? "⚠️ Jumlah bawaan melebihi stok."
+              : "";
+      }
+    }
+  });
+
+  document.getElementById("totalCarriedWeight").textContent =
+    `Total: ${total.toLocaleString("id-ID")} gram`;
+}
+
+document.getElementById("checklistList")
+  .addEventListener("change", async event => {
+    const id = event.target.dataset.id;
+    if (!id) return;
+
+    const saved = getChecklistData();
+
+    if (!saved[id]) saved[id] = {};
+
+    if (event.target.classList.contains("checkGear")) {
+      saved[id].selected = event.target.checked;
+      if (event.target.checked && !saved[id].location) {
+        saved[id].location = "Ransel";
+      }
+      const controls = document.querySelectorAll(
+        `[data-id="${id}"].checkQty, [data-id="${id}"].checkLocation`
+      );
+      controls.forEach(control => {
+        control.disabled = !event.target.checked;
+      });
+    }
+
+    if (event.target.classList.contains("checkLocation")) {
+      saved[id].location = event.target.value;
+    }
+
+    if (event.target.classList.contains("checkQty")) {
+      saved[id].qty = event.target.value;
+    }
+
+    saveChecklistData(saved);
+    await refreshChecklist();
+  });
+
+document.getElementById("checklistList")
+  .addEventListener("input", async event => {
+    if (!event.target.classList.contains("checkQty")) return;
+
+    const id = event.target.dataset.id;
+    const saved = getChecklistData();
+
+    if (!saved[id]) saved[id] = {};
+    saved[id].qty = event.target.value;
+
+    saveChecklistData(saved);
+
+    const db = await openDatabase();
+    const gear = await new Promise((resolve, reject) => {
+      const request = db.transaction("gear", "readonly")
+        .objectStore("gear").getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+
+    updateChecklistWeight(gear);
+  });
+
+async function refreshChecklist() {
+  await loadChecklist();
+}
+
+loadChecklist();
+
