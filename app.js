@@ -633,4 +633,4 @@ function showPage(pageId) {
     selectedPage.style.display = "block";
   }
 }
-
+showPage("homePage");
